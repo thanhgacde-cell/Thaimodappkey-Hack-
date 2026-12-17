@@ -1,0 +1,102 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Trạng thái bật/tắt chức năng
+local Settings = {
+    Sky = false,
+    Jump = false,
+    ESP = false,
+    Aimbot = false,
+    AuraCombat = false
+}
+
+-- Tạo Menu đơn giản
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ThaimodMenu"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 260)
+MainFrame.Position = UDim2.new(0.05, 0, 0.25, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Kéo thả được menu
+MainFrame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+Title.Text = "Thaimod Menu"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 15
+Title.Parent = MainFrame
+
+-- Hàm tạo nút bật/tắt
+local function CreateToggle(name, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.9, 0, 0, 32)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+    btn.Text = name .. ": TẮT"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 13
+    btn.Parent = MainFrame
+
+    local state = false
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.Text = name .. (state and ": BẬT" or ": TẮT")
+        btn.BackgroundColor3 = state and Color3.fromRGB(46, 170, 90) or Color3.fromRGB(60, 60, 70)
+        callback(state)
+    end)
+end
+
+-- 1. Chức năng Sky (Đổi bầu trời)
+CreateToggle("Sky", 45, function(on)
+    Settings.Sky = on
+    local oldSky = Lighting:FindFirstChild("CustomSky")
+    if oldSky then oldSky:Destroy() end
+    if on then
+        local sky = Instance.new("Sky")
+        sky.Name = "CustomSky"
+        sky.SkyboxBk = "rbxassetid://159454299"
+        sky.SkyboxDn = "rbxassetid://159454296"
+        sky.SkyboxFt = "rbxassetid://159454293"
+        sky.SkyboxLf = "rbxassetid://159454286"
+        sky.SkyboxRt = "rbxassetid://159454300"
+        sky.SkyboxUp = "rbxassetid://159454288"
+        sky.Parent = Lighting
+    end
+end)
+
+-- 2. Chức năng Jump (Tăng độ nhảy)
+CreateToggle("Jump", 85, function(on)
+    Settings.Jump = on
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChildOfClass("Humanoid") then
+        char:FindFirstChildOfClass("Humanoid").JumpPower = on and 120 or 50
+    end
+end)
+
+-- 3. Chức năng ESP
+CreateToggle("ESP", 125, function(on)
+    Settings.ESP = on
+    -- Gắn Highlight hoặc BillboardGui vào nhân vật người chơi khác tại đây
+end)
+
+-- 4. Chức năng Aimbot
+CreateToggle("Aimbot", 165, function(on)
+    Settings.Aimbot = on
+    -- Khóa Camera / hướng tới mục tiêu gần nhất trong vòng lặp RenderStepped
+end)
+
+-- 5. Chức năng Aura Combat
+CreateToggle("Aura Combat", 205, function(on)
+    Settings.AuraCombat = on
+    -- Kiểm tra khoảng cách với quái/địch và kích hoạt đòn đánh tại đây
+end)
